@@ -47,10 +47,6 @@
   .nav-btn { flex: 1; background: none; border: none; padding: 6px 2px; color: #6b7280; font-size: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; font-weight: 500; width: auto; border-radius: 0; }
   .nav-btn .icon { font-size: 20px; }
   .nav-btn.active { color: #4f46e5; }
-  .currency-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-  .currency-tabs button { flex: 1; padding: 8px; font-size: 13px; background: #eef0f5; color: #1c1c1e; border-radius: 10px; }
-  .currency-tabs button.active { background: #4f46e5; color: #fff; }
-  .big-number { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .account-row { display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; align-items: end; margin-bottom: 8px; }
   .account-row input { margin: 0; }
   .account-row button { width: auto; padding: 11px 12px; background: #fee2e2; color: #b91c1c; }
@@ -71,7 +67,6 @@
   <div class="card">
     <div class="row"><span class="label">Доходы за месяц</span><span id="ov-income" class="value income">0 BYN</span></div>
     <div class="row"><span class="label">Расходы за месяц</span><span id="ov-expense" class="value expense">—</span></div>
-    <div class="row"><span class="label">Накопления за месяц</span><span id="ov-savings" class="value neutral">0 BYN</span></div>
     <div class="row"><span class="label">Наличные на конец</span><span id="ov-cash-end" class="value neutral">—</span></div>
     <div class="row"><span class="label">На счетах на конец</span><span id="ov-bank-end" class="value neutral">—</span></div>
   </div>
@@ -84,9 +79,14 @@
 
   <h2>Накопления</h2>
   <div class="card">
+    <h3 style="margin-top:0;">Всего по валютам</h3>
     <div class="row"><span class="label">Белорусский рубль</span><span id="ov-sav-byn" class="value">0 BYN</span></div>
     <div class="row"><span class="label">Доллар США</span><span id="ov-sav-usd" class="value">0 USD</span></div>
     <div class="row"><span class="label">Евро</span><span id="ov-sav-eur" class="value">0 EUR</span></div>
+    <h3>Изменение за месяц</h3>
+    <div class="row"><span class="label">BYN</span><span id="ov-sav-byn-m" class="value neutral">0 BYN</span></div>
+    <div class="row"><span class="label">USD</span><span id="ov-sav-usd-m" class="value neutral">0 USD</span></div>
+    <div class="row"><span class="label">EUR</span><span id="ov-sav-eur-m" class="value neutral">0 EUR</span></div>
   </div>
 
   <div class="hint">Расходы рассчитываются по формуле: <b>начальный остаток + доходы − конечный остаток</b>. Внесите остатки в разделе «Остатки» в конце месяца.</div>
@@ -115,7 +115,7 @@
 
   <h2>Стартовые остатки по счетам</h2>
   <div class="card">
-    <div class="hint" style="margin-top:0;margin-bottom:10px;">Один раз внесите каждый банковский счёт и его текущий остаток. Приложение сложит суммы и использует общий итог как стартовый остаток на счетах.</div>
+    <div class="hint" style="margin-top:0;margin-bottom:10px;">Один раз внесите каждый банковский счёт и его текущий остаток. Приложение сложит суммы и использует общий итог как стартовый остаток на счетах. В дальнейшем вести каждый счёт отдельно не потребуется.</div>
     <div id="accounts-list"></div>
     <button id="acc-add" class="secondary" style="margin-bottom:10px;">＋ Добавить счёт</button>
     <div class="row"><span class="label">Месяц начала учёта</span><input type="month" id="start-month" style="width:auto;max-width:180px;"></div>
@@ -230,11 +230,11 @@ let state = loadState();
 
 function defaultState() {
   return {
-    accounts: [],          // [{id, name, balance}]
+    accounts: [],
     startMonth: currentMonth(),
-    incomes: [],           // [{id, date, amount, method, source}]
-    balances: {},          // {'2026-01': {cashStart, bankStart, cashEnd, bankEnd}}
-    savings: []            // [{id, date, currency, type, amount, comment}]
+    incomes: [],
+    balances: {},
+    savings: []
   };
 }
 function loadState() {
@@ -262,11 +262,6 @@ function fmt(n, cur='BYN') {
   const v = Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v + ' ' + cur;
 }
-function fmtShort(n, cur='BYN') {
-  if (n === null || n === undefined || isNaN(n)) return '—';
-  const v = Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-  return v + ' ' + cur;
-}
 function monthOf(dateStr) { return dateStr.slice(0,7); }
 function prevMonth(m) {
   const [y, mo] = m.split('-').map(Number);
@@ -292,20 +287,17 @@ function sumInMonth(m, method) {
   return incomesForMonth(m).filter(i => !method || i.method === method).reduce((s,i) => s + Number(i.amount||0), 0);
 }
 function getStartBalances(m) {
-  // Начальные остатки для месяца m
   if (m === state.startMonth) {
     const bankStart = state.accounts.reduce((s,a) => s + Number(a.balance||0), 0);
     return { cashStart: 0, bankStart };
   }
   const prev = state.balances[prevMonth(m)];
   if (prev) return { cashStart: Number(prev.cashEnd||0), bankStart: Number(prev.bankEnd||0) };
-  // Если предыдущий месяц не задан — ищем ближайший предыдущий с остатками
   let cur = prevMonth(m);
   while (cur >= state.startMonth) {
     if (state.balances[cur]) return { cashStart: Number(state.balances[cur].cashEnd||0), bankStart: Number(state.balances[cur].bankEnd||0) };
     cur = prevMonth(cur);
   }
-  // Фоллбэк — стартовые суммы
   return { cashStart: 0, bankStart: state.accounts.reduce((s,a) => s + Number(a.balance||0), 0) };
 }
 function calcMonth(m) {
@@ -329,14 +321,14 @@ function savingsBalance() {
   });
   return bal;
 }
-function savingsForMonth(m) {
-  // Чистое изменение накоплений за месяц в BYN-эквиваленте (для обзора)
-  let net = 0;
+/* ИСПРАВЛЕНО: считаем изменение накоплений за месяц по каждой валюте отдельно */
+function savingsChangeForMonth(m) {
+  const ch = { BYN: 0, USD: 0, EUR: 0 };
   state.savings.filter(s => monthOf(s.date) === m).forEach(s => {
     const a = Number(s.amount||0);
-    net += s.type === 'deposit' ? a : -a;
+    ch[s.currency] += s.type === 'deposit' ? a : -a;
   });
-  return net;
+  return ch;
 }
 
 /* ============ NAVIGATION ============ */
@@ -358,7 +350,7 @@ function renderOverview() {
   const bankInc = sumInMonth(m, 'bank');
   const calc = calcMonth(m);
   const sav = savingsBalance();
-  const savMonth = savingsForMonth(m);
+  const savMonth = savingsChangeForMonth(m);
 
   document.getElementById('ov-income').textContent = fmt(inc);
   document.getElementById('ov-cash-income').textContent = fmt(cashInc);
@@ -373,10 +365,14 @@ function renderOverview() {
     document.getElementById('ov-cash-end').textContent = '—';
     document.getElementById('ov-bank-end').textContent = '—';
   }
-  document.getElementById('ov-savings').textContent = fmt(savMonth);
+
+  /* ИСПРАВЛЕНО: показываем изменение по каждой валюте отдельно */
   document.getElementById('ov-sav-byn').textContent = fmt(sav.BYN, 'BYN');
   document.getElementById('ov-sav-usd').textContent = fmt(sav.USD, 'USD');
   document.getElementById('ov-sav-eur').textContent = fmt(sav.EUR, 'EUR');
+  document.getElementById('ov-sav-byn-m').textContent = fmt(savMonth.BYN, 'BYN');
+  document.getElementById('ov-sav-usd-m').textContent = fmt(savMonth.USD, 'USD');
+  document.getElementById('ov-sav-eur-m').textContent = fmt(savMonth.EUR, 'EUR');
 }
 
 /* ============ RENDER: INCOMES ============ */
@@ -450,7 +446,6 @@ document.getElementById('acc-add').addEventListener('click', () => {
   saveState(); renderAccounts();
 });
 document.getElementById('acc-save').addEventListener('click', () => {
-  // Считываем значения из полей
   document.querySelectorAll('[data-acc-name]').forEach(inp => {
     const a = state.accounts.find(x => x.id === inp.dataset.accName);
     if (a) a.name = inp.value.trim() || 'Счёт';
@@ -491,10 +486,23 @@ function renderBalances() {
 document.getElementById('bal-prev').addEventListener('click', () => { balMonth = prevMonth(balMonth); renderBalances(); });
 document.getElementById('bal-next').addEventListener('click', () => { balMonth = nextMonth(balMonth); renderBalances(); });
 document.getElementById('bal-month').addEventListener('change', e => { balMonth = e.target.value || currentMonth(); renderBalances(); });
+
+/* ИСПРАВЛЕНО: предупреждение при пустом поле */
 document.getElementById('bal-save').addEventListener('click', () => {
   const cashEnd = document.getElementById('bal-cash-end').value;
   const bankEnd = document.getElementById('bal-bank-end').value;
-  if (cashEnd === '' && bankEnd === '') { alert('Введите хотя бы один остаток на конец месяца'); return; }
+
+  if (cashEnd === '' && bankEnd === '') {
+    alert('Введите хотя бы один остаток на конец месяца');
+    return;
+  }
+
+  if (cashEnd === '' || bankEnd === '') {
+    if (!confirm('Одно из полей пустое и будет сохранено как 0. Это может привести к неправильному расчёту расходов. Продолжить?')) {
+      return;
+    }
+  }
+
   const { cashStart, bankStart } = getStartBalances(balMonth);
   state.balances[balMonth] = {
     cashStart, bankStart,
