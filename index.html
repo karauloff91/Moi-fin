@@ -1,187 +1,655 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101827">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Мои финансы</title>
-data.initialAccounts=data.initialAccounts||[];data.initialMonth=data.initialMonth||new Date().toISOString().slice(0,7);
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#758096;--line:#e6eaf0;--accent:#246bfe;--green:#159b68;--red:#d94b55;--nav:#101827}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
-header{background:var(--nav);color:white;padding:22px 18px 18px;border-radius:0 0 24px 24px}
-header .eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;opacity:.65}h1{font-size:25px;margin:6px 0 4px}header p{margin:0;color:#b9c3d4;font-size:13px}
-main{max-width:760px;margin:auto;padding:16px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
-nav button{border:0;background:none;color:var(--muted);font:inherit;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 8px}nav button b{font-size:20px;font-weight:500}nav button.active{color:var(--accent)}
-h2{font-size:19px;margin:4px 0 12px}.muted{color:var(--muted)}.small{font-size:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #1a2a4407}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px}.metric span{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.metric strong{font-size:20px;letter-spacing:-.4px}.green{color:var(--green)}.red{color:var(--red)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.row+.row{margin-top:12px}
-label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
-input,select,textarea{width:100%;border:1px solid #dce2eb;border-radius:10px;padding:12px;background:#fff;color:var(--ink);font:inherit;min-height:44px}
-button.primary{width:100%;border:0;border-radius:11px;background:var(--accent);color:white;font:600 15px inherit;padding:13px;margin-top:14px}
-button.secondary,.pill{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;color:var(--ink);font:inherit}
-button.danger{border:0;background:#fff0f0;color:var(--red);border-radius:9px;padding:7px 10px}
-.segment{display:flex;background:#e9edf4;border-radius:11px;padding:3px;gap:3px}.segment button{flex:1;border:0;background:transparent;padding:9px 5px;border-radius:9px;color:var(--muted);font:inherit;font-size:13px}.segment button.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0001}
-.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{font-size:14px}.item .meta{font-size:11px;color:var(--muted);margin-top:3px}
-.hidden{display:none!important}.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
-.monthline{display:flex;gap:8px;align-items:center}.monthline input{flex:1}
-.notice{background:#eef4ff;color:#315b9f;padding:11px;border-radius:11px;font-size:12px;line-height:1.5}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
-@media(min-width:600px){main{padding:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; background: #f2f4f8; color: #1c1c1e; font-size: 15px; }
+  body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); min-height: 100vh; }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 700; }
+  h2 { font-size: 17px; margin: 20px 0 10px; font-weight: 600; }
+  h3 { font-size: 15px; margin: 14px 0 6px; font-weight: 600; color: #555; }
+  .screen { display: none; padding: 16px; padding-top: calc(16px + env(safe-area-inset-top)); max-width: 720px; margin: 0 auto; }
+  .screen.active { display: block; }
+  .subtitle { color: #6b7280; font-size: 13px; margin-bottom: 16px; }
+  .card { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+  .row + .row { border-top: 1px solid #f0f1f4; }
+  .label { color: #6b7280; font-size: 14px; }
+  .value { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .value.income { color: #16a34a; }
+  .value.expense { color: #dc2626; }
+  .value.neutral { color: #1c1c1e; }
+  input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid #d8dae0; border-radius: 10px; font-size: 15px; font-family: inherit; background: #fff; color: #1c1c1e; -webkit-appearance: none; appearance: none; }
+  input:focus, select:focus { outline: none; border-color: #4f46e5; }
+  label.field { display: block; margin-bottom: 10px; }
+  label.field > span { display: block; font-size: 13px; color: #6b7280; margin-bottom: 4px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button, .btn { display: inline-block; width: 100%; padding: 12px 14px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; background: #4f46e5; color: #fff; font-family: inherit; }
+  button.secondary { background: #eef0f5; color: #1c1c1e; }
+  button.danger { background: #fee2e2; color: #b91c1c; }
+  button.ghost { background: transparent; color: #4f46e5; border: 1px solid #4f46e5; }
+  button:active { opacity: 0.85; }
+  .seg { display: flex; background: #eef0f5; border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+  .seg button { flex: 1; background: transparent; color: #6b7280; padding: 8px; font-size: 14px; border-radius: 8px; }
+  .seg button.active { background: #fff; color: #1c1c1e; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .hint { font-size: 12px; color: #6b7280; margin-top: 8px; line-height: 1.4; }
+  .empty { text-align: center; color: #9ca3af; padding: 20px 10px; font-size: 14px; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f1f4; }
+  .list-item:last-child { border-bottom: none; }
+  .list-item .meta { font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .list-item .del { background: transparent; color: #dc2626; width: auto; padding: 6px 10px; font-size: 13px; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 100; }
+  .nav-btn { flex: 1; background: none; border: none; padding: 6px 2px; color: #6b7280; font-size: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; font-weight: 500; width: auto; border-radius: 0; }
+  .nav-btn .icon { font-size: 20px; }
+  .nav-btn.active { color: #4f46e5; }
+  .currency-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .currency-tabs button { flex: 1; padding: 8px; font-size: 13px; background: #eef0f5; color: #1c1c1e; border-radius: 10px; }
+  .currency-tabs button.active { background: #4f46e5; color: #fff; }
+  .big-number { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .account-row { display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .account-row input { margin: 0; }
+  .account-row button { width: auto; padding: 11px 12px; background: #fee2e2; color: #b91c1c; }
+  .month-picker { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .month-picker input { flex: 1; }
+  .month-picker button { width: auto; padding: 10px 14px; background: #eef0f5; color: #1c1c1e; }
+  .file-input-wrap { position: relative; }
+  .file-input-wrap input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 </style>
 </head>
 <body>
-<header><div class="eyebrow">Личный финансовый учёт</div><h1>Мои финансы</h1><p>Доходы · расходы · накопления</p></header>
-<main>
-<section id="dashboard">
- <div class="section-head"><h2>Обзор</h2><input id="dashMonth" type="month" style="max-width:155px"></div>
- <div class="grid">
-  <div class="metric"><span>Доходы за месяц</span><strong class="green" id="mIncome">0 BYN</strong></div>
-  <div class="metric"><span>Расходы за месяц</span><strong class="red" id="mExpense">—</strong></div>
-  <div class="metric"><span>Наличные на конец</span><strong id="mCash">—</strong></div>
-  <div class="metric"><span>На счетах на конец</span><strong id="mBank">—</strong></div>
- </div>
- <div class="card"><div class="row"><strong>Доходы по способу получения</strong><span class="small muted" id="incomeMonthLabel"></span></div><div class="row" style="margin-top:15px"><span class="muted">Наличными</span><strong id="cashIncome">0 BYN</strong></div><div class="row"><span class="muted">Безналичные</span><strong id="bankIncome">0 BYN</strong></div></div>
- <div class="card"><div class="row"><strong>Накопления</strong><span class="small muted">Всего по валютам</span></div><div id="savingSummary"></div></div>
- <div class="notice">Расходы рассчитываются по формуле: начальный остаток + доходы − конечный остаток. Внесите остатки в разделе «Остатки» в конце месяца.</div>
+
+<!-- ОБЗОР -->
+<section id="screen-overview" class="screen active">
+  <h1>Мои финансы</h1>
+  <div class="subtitle">Доходы · расходы · накопления</div>
+
+  <div class="card">
+    <div class="row"><span class="label">Доходы за месяц</span><span id="ov-income" class="value income">0 BYN</span></div>
+    <div class="row"><span class="label">Расходы за месяц</span><span id="ov-expense" class="value expense">—</span></div>
+    <div class="row"><span class="label">Накопления за месяц</span><span id="ov-savings" class="value neutral">0 BYN</span></div>
+    <div class="row"><span class="label">Наличные на конец</span><span id="ov-cash-end" class="value neutral">—</span></div>
+    <div class="row"><span class="label">На счетах на конец</span><span id="ov-bank-end" class="value neutral">—</span></div>
+  </div>
+
+  <h2>Доходы по способу получения</h2>
+  <div class="card">
+    <div class="row"><span class="label">Наличными</span><span id="ov-cash-income" class="value">0 BYN</span></div>
+    <div class="row"><span class="label">Безналичные</span><span id="ov-bank-income" class="value">0 BYN</span></div>
+  </div>
+
+  <h2>Накопления</h2>
+  <div class="card">
+    <div class="row"><span class="label">Белорусский рубль</span><span id="ov-sav-byn" class="value">0 BYN</span></div>
+    <div class="row"><span class="label">Доллар США</span><span id="ov-sav-usd" class="value">0 USD</span></div>
+    <div class="row"><span class="label">Евро</span><span id="ov-sav-eur" class="value">0 EUR</span></div>
+  </div>
+
+  <div class="hint">Расходы рассчитываются по формуле: <b>начальный остаток + доходы − конечный остаток</b>. Внесите остатки в разделе «Остатки» в конце месяца.</div>
 </section>
-<section id="income" class="hidden">
- <h2>Доходы</h2>
- <div class="card">
-  <form id="incomeForm">
-   <label>Дата</label><input id="incDate" type="date" required>
-   <label>Сумма (BYN)</label><input id="incAmount" type="number" min="0.01" step="0.01" placeholder="Например, 1500" required>
-   <label>Способ получения</label><div class="segment" id="incType"><button type="button" class="active" data-v="cash">Наличные</button><button type="button" data-v="bank">Безналичные</button></div>
-   <label>Источник / комментарий</label><input id="incNote" placeholder="Зарплата, подработка…">
-   <button class="primary">Добавить доход</button>
-  </form>
- </div>
- <div class="section-head"><strong>История доходов</strong><span class="small muted" id="incomeTotal"></span></div><div class="card" id="incomeList"></div>
+
+<!-- ДОХОДЫ -->
+<section id="screen-incomes" class="screen">
+  <h1>Доходы</h1>
+  <div class="card">
+    <label class="field"><span>Дата</span><input type="date" id="inc-date"></label>
+    <label class="field"><span>Сумма (BYN)</span><input type="number" inputmode="decimal" step="0.01" id="inc-amount" placeholder="0.00"></label>
+    <label class="field"><span>Способ получения</span>
+      <select id="inc-method"><option value="cash">Наличные</option><option value="bank">Безналичные</option></select>
+    </label>
+    <label class="field"><span>Источник / комментарий</span><input type="text" id="inc-source" placeholder="Зарплата, подарок..."></label>
+    <button id="inc-add">Добавить доход</button>
+  </div>
+
+  <h2>История доходов</h2>
+  <div class="card" id="inc-list"><div class="empty">Пока нет записей</div></div>
 </section>
-<section id="balances" class="hidden">
- <h2>Стартовые остатки по счетам</h2>
- <div class="card">
-  <p class="small muted">Один раз внесите каждый банковский счёт и его текущий остаток. Приложение сложит суммы и использует общий итог как стартовый остаток на счетах. В дальнейшем вести каждый счёт отдельно не потребуется.</p>
-  <label>Месяц начала учёта</label><input id="initialMonth" type="month">
-  <div id="initialAccounts"></div>
-  <button class="secondary" id="addAccount" type="button" style="width:100%;margin-top:10px">＋ Добавить счёт</button>
-  <div class="row" style="margin-top:16px"><strong>Итого на всех счетах</strong><strong id="initialTotal">0,00 BYN</strong></div>
-  <button class="primary" id="saveInitial" type="button">Сохранить стартовые суммы</button>
- </div>
- <h2 style="margin-top:22px">Ежемесячные остатки</h2>
- <div class="card">
-  <label>Месяц</label><input id="balMonth" type="month">
-  <div class="notice" style="margin-top:12px">Укажите сумму наличных и общий остаток на банковских счетах на последний день выбранного месяца. Начальный остаток следующего месяца подставится автоматически.</div>
-  <label>Наличные — остаток на начало месяца (BYN)</label><input id="openCash" type="number" step=".01" min="0">
-  <label>Банковские счета — остаток на начало месяца (BYN)</label><input id="openBank" type="number" step=".01" min="0">
-  <label>Наличные — остаток на конец месяца (BYN)</label><input id="closeCash" type="number" step=".01" min="0" placeholder="Введите остаток">
-  <label>Банковские счета — остаток на конец месяца (BYN)</label><input id="closeBank" type="number" step=".01" min="0" placeholder="Введите остаток">
-  <button class="primary" id="saveBalance">Сохранить остатки</button>
- </div>
- <div class="card"><strong>Расчёт за выбранный месяц</strong><div id="balanceCalc" class="small muted" style="margin-top:10px">Заполните остатки, чтобы увидеть расчёт.</div></div>
+
+<!-- ОСТАТКИ -->
+<section id="screen-balances" class="screen">
+  <h1>Остатки</h1>
+
+  <h2>Стартовые остатки по счетам</h2>
+  <div class="card">
+    <div class="hint" style="margin-top:0;margin-bottom:10px;">Один раз внесите каждый банковский счёт и его текущий остаток. Приложение сложит суммы и использует общий итог как стартовый остаток на счетах.</div>
+    <div id="accounts-list"></div>
+    <button id="acc-add" class="secondary" style="margin-bottom:10px;">＋ Добавить счёт</button>
+    <div class="row"><span class="label">Месяц начала учёта</span><input type="month" id="start-month" style="width:auto;max-width:180px;"></div>
+    <div class="row"><span class="label">Итого на всех счетах</span><span id="acc-total" class="value">0,00 BYN</span></div>
+    <button id="acc-save" style="margin-top:10px;">Сохранить стартовые суммы</button>
+  </div>
+
+  <h2>Ежемесячные остатки</h2>
+  <div class="card">
+    <div class="hint" style="margin-top:0;margin-bottom:10px;">Укажите сумму наличных и общий остаток на банковских счетах на последний день выбранного месяца. Начальный остаток следующего месяца подставится автоматически.</div>
+    <div class="month-picker">
+      <button id="bal-prev">‹</button>
+      <input type="month" id="bal-month">
+      <button id="bal-next">›</button>
+    </div>
+    <label class="field"><span>Наличные — остаток на начало месяца (BYN)</span><input type="number" inputmode="decimal" step="0.01" id="bal-cash-start" readonly></label>
+    <label class="field"><span>Банковские счета — остаток на начало месяца (BYN)</span><input type="number" inputmode="decimal" step="0.01" id="bal-bank-start" readonly></label>
+    <label class="field"><span>Наличные — остаток на конец месяца (BYN)</span><input type="number" inputmode="decimal" step="0.01" id="bal-cash-end" placeholder="0.00"></label>
+    <label class="field"><span>Банковские счета — остаток на конец месяца (BYN)</span><input type="number" inputmode="decimal" step="0.01" id="bal-bank-end" placeholder="0.00"></label>
+    <button id="bal-save">Сохранить остатки</button>
+    <h3>Расчёт за выбранный месяц</h3>
+    <div id="bal-calc"><div class="empty">Заполните остатки, чтобы увидеть расчёт.</div></div>
+  </div>
 </section>
-<section id="reports" class="hidden">
- <h2>Отчёты</h2>
- <div class="card">
-  <label>Период отчёта</label><div class="segment" id="periodType"><button class="active" data-v="month">Месяц</button><button data-v="quarter">Квартал</button><button data-v="year">Год</button></div>
-  <label>Дата периода</label><input id="reportDate" type="date">
- </div>
- <div class="grid">
-  <div class="metric"><span>Доходы</span><strong class="green" id="rIncome">0 BYN</strong></div>
-  <div class="metric"><span>Расходы</span><strong class="red" id="rExpense">—</strong></div>
-  <div class="metric"><span>Наличные доходы</span><strong id="rCash">0 BYN</strong></div>
-  <div class="metric"><span>Безналичные доходы</span><strong id="rBank">0 BYN</strong></div>
- </div>
- <div class="card"><strong>По месяцам</strong><div id="reportMonths"></div></div>
- <div class="notice">Расходы за квартал и год суммируются из месячных расчётов. Если остатки за какой-либо месяц не внесены, итог расходов будет неполным.</div>
+
+<!-- ОТЧЁТЫ -->
+<section id="screen-reports" class="screen">
+  <h1>Отчёты</h1>
+  <div class="card">
+    <label class="field"><span>Период отчёта</span>
+      <div class="seg" id="rep-seg">
+        <button data-p="month" class="active">Месяц</button>
+        <button data-p="quarter">Квартал</button>
+        <button data-p="year">Год</button>
+      </div>
+    </label>
+    <label class="field"><span>Дата периода</span><input type="month" id="rep-date"></label>
+    <div class="row"><span class="label">Доходы</span><span id="rep-income" class="value income">0 BYN</span></div>
+    <div class="row"><span class="label">Расходы</span><span id="rep-expense" class="value expense">—</span></div>
+    <div class="row"><span class="label">Наличные доходы</span><span id="rep-cash" class="value">0 BYN</span></div>
+    <div class="row"><span class="label">Безналичные доходы</span><span id="rep-bank" class="value">0 BYN</span></div>
+  </div>
+  <h2>По месяцам</h2>
+  <div class="card" id="rep-months"><div class="empty">Нет данных</div></div>
+  <div class="hint">Расходы за квартал и год суммируются из месячных расчётов. Если остатки за какой-либо месяц не внесены, итог расходов будет неполным.</div>
 </section>
-<section id="savings" class="hidden">
- <h2>Накопления</h2>
- <div class="grid">
-  <div class="metric"><span>Белорусский рубль</span><strong id="sBYN">0 BYN</strong></div>
-  <div class="metric"><span>Доллар США</span><strong id="sUSD">0 USD</strong></div>
-  <div class="metric"><span>Евро</span><strong id="sEUR">0 EUR</strong></div>
-  <div class="metric"><span>Операций</span><strong id="sCount">0</strong></div>
- </div>
- <div class="card"><form id="savingForm">
-  <label>Дата</label><input id="savDate" type="date" required>
-  <label>Валюта</label><select id="savCurrency"><option value="BYN">Бел. рубль (BYN)</option><option value="USD">Доллар (USD)</option><option value="EUR">Евро (EUR)</option></select>
-  <label>Операция</label><div class="segment" id="savType"><button type="button" class="active" data-v="add">Пополнение</button><button type="button" data-v="remove">Снятие</button></div>
-  <label>Сумма</label><input id="savAmount" type="number" min="0.01" step="0.01" required placeholder="0.00">
-  <label>Комментарий</label><input id="savNote" placeholder="Например, откладываю с зарплаты">
-  <button class="primary">Добавить операцию</button>
- </form></div>
- <div class="card"><strong>История накоплений</strong><div id="savingList"></div></div>
+
+<!-- КОПИЛКА -->
+<section id="screen-savings" class="screen">
+  <h1>Накопления</h1>
+  <div class="card">
+    <div class="row"><span class="label">Белорусский рубль</span><span id="sv-byn" class="value">0 BYN</span></div>
+    <div class="row"><span class="label">Доллар США</span><span id="sv-usd" class="value">0 USD</span></div>
+    <div class="row"><span class="label">Евро</span><span id="sv-eur" class="value">0 EUR</span></div>
+    <div class="row"><span class="label">Операций</span><span id="sv-count" class="value">0</span></div>
+  </div>
+
+  <div class="card">
+    <label class="field"><span>Дата</span><input type="date" id="sv-date"></label>
+    <label class="field"><span>Валюта</span>
+      <select id="sv-currency"><option value="BYN">Бел. рубль (BYN)</option><option value="USD">Доллар (USD)</option><option value="EUR">Евро (EUR)</option></select>
+    </label>
+    <label class="field"><span>Операция</span>
+      <select id="sv-type"><option value="deposit">Пополнение</option><option value="withdraw">Снятие</option></select>
+    </label>
+    <label class="field"><span>Сумма</span><input type="number" inputmode="decimal" step="0.01" id="sv-amount" placeholder="0.00"></label>
+    <label class="field"><span>Комментарий</span><input type="text" id="sv-comment" placeholder="Необязательно"></label>
+    <button id="sv-add">Добавить операцию</button>
+  </div>
+
+  <h2>История накоплений</h2>
+  <div class="card" id="sv-list"><div class="empty">Пока нет операций</div></div>
 </section>
-<section id="settings" class="hidden">
- <h2>Данные и настройки</h2>
- <div class="card"><strong>Резервная копия</strong><p class="small muted">Скачайте файл, чтобы сохранить данные или перенести их на другое устройство.</p><button class="primary" id="exportData">Экспортировать данные</button><label>Восстановить из резервной копии</label><input type="file" id="importFile" accept="application/json"></div>
- <div class="card"><strong>Удаление данных</strong><p class="small muted">Удалит все доходы, остатки и накопления с этого устройства.</p><button class="danger" id="clearData">Удалить все данные</button></div>
- <div class="notice">Данные хранятся локально в браузере Safari на этом устройстве. Регулярно делайте резервную копию. Очистка данных сайта или браузера может удалить записи.</div>
+
+<!-- ЕЩЁ -->
+<section id="screen-more" class="screen">
+  <h1>Данные и настройки</h1>
+
+  <h2>Резервная копия</h2>
+  <div class="card">
+    <div class="hint" style="margin-top:0;">Скачайте файл, чтобы сохранить данные или перенести их на другое устройство.</div>
+    <button id="export-btn">Экспортировать данные</button>
+    <div class="file-input-wrap" style="margin-top:8px;">
+      <button class="secondary">Восстановить из резервной копии</button>
+      <input type="file" id="import-file" accept="application/json,.json">
+    </div>
+  </div>
+
+  <h2>Удаление данных</h2>
+  <div class="card">
+    <div class="hint" style="margin-top:0;">Удалит все доходы, остатки и накопления с этого устройства.</div>
+    <button class="danger" id="clear-btn">Удалить все данные</button>
+  </div>
+
+  <div class="hint">Данные хранятся локально в браузере Safari на этом устройстве. Регулярно делайте резервную копию. Очистка данных сайта или браузера может удалить записи.</div>
 </section>
-</main>
-<nav>
- <button class="active" data-page="dashboard"><b>⌂</b>Обзор</button>
- <button data-page="income"><b>＋</b>Доходы</button>
- <button data-page="balances"><b>▣</b>Остатки</button>
- <button data-page="reports"><b>▤</b>Отчёты</button>
- <button data-page="savings"><b>◉</b>Копилка</button>
- <button data-page="settings"><b>⚙</b>Ещё</button>
+
+<!-- НИЖНЯЯ НАВИГАЦИЯ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-screen="overview"><span class="icon">⌂</span>Обзор</button>
+  <button class="nav-btn" data-screen="incomes"><span class="icon">＋</span>Доходы</button>
+  <button class="nav-btn" data-screen="balances"><span class="icon">▣</span>Остатки</button>
+  <button class="nav-btn" data-screen="reports"><span class="icon">▤</span>Отчёты</button>
+  <button class="nav-btn" data-screen="savings"><span class="icon">◉</span>Копилка</button>
+  <button class="nav-btn" data-screen="more"><span class="icon">⚙</span>Ещё</button>
 </nav>
+
 <script>
-const KEY='myFinanceSafari_v1';
-let data=load();
-data.initialAccounts=data.initialAccounts||[];data.initialMonth=data.initialMonth||monthNow();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{incomes:[],balances:{},savings:[]}}catch(e){return {incomes:[],balances:{},savings:[]}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data))}
-const $=id=>document.getElementById(id);
-const today=()=>new Date().toISOString().slice(0,10);
-const monthNow=()=>today().slice(0,7);
-const num=v=>Number(v)||0;
-const fmt=(v,c='BYN')=>num(v).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+c;
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function monthIncome(m,type){return data.incomes.filter(x=>x.date.startsWith(m)&&(!type||x.type===type)).reduce((a,x)=>a+x.amount,0)}
-function monthExpense(m){let b=data.balances[m];if(!b||b.closeCash==null||b.closeBank==null)return null;return num(b.openCash)+num(b.openBank)+monthIncome(m)-num(b.closeCash)-num(b.closeBank)}
-function prevMonth(m){let d=new Date(m+'-15T12:00:00');d.setMonth(d.getMonth()-1);return d.toISOString().slice(0,7)}
-function initialBankTotal(){return data.initialAccounts.reduce((s,a)=>s+num(a.amount),0)}
-function defaultOpening(m){let p=data.balances[prevMonth(m)];if(p&&p.closeCash!=null&&p.closeBank!=null)return {cash:p.closeCash,bank:p.closeBank};if(m===data.initialMonth)return {cash:0,bank:initialBankTotal()};return {cash:0,bank:0}}
-function nav(page){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==page));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));render()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>nav(b.dataset.page));
-function setSegment(id,value){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('active',b.dataset.v===value))}
-function segmentValue(id){return document.querySelector('#'+id+' button.active').dataset.v}
-['incType','savType','periodType'].forEach(id=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{setSegment(id,b.dataset.v);if(id==='periodType')renderReport()}));
-$('incDate').value=today();$('savDate').value=today();$('dashMonth').value=monthNow();$('balMonth').value=monthNow();$('reportDate').value=today();
-$('incomeForm').onsubmit=e=>{e.preventDefault();data.incomes.push({id:crypto.randomUUID(),date:$('incDate').value,amount:num($('incAmount').value),type:segmentValue('incType'),note:$('incNote').value.trim()});save();$('incAmount').value='';$('incNote').value='';render();};
-$('savingForm').onsubmit=e=>{e.preventDefault();data.savings.push({id:crypto.randomUUID(),date:$('savDate').value,currency:$('savCurrency').value,amount:num($('savAmount').value),type:segmentValue('savType'),note:$('savNote').value.trim()});save();$('savAmount').value='';$('savNote').value='';render();};
-$('balMonth').onchange=renderBalanceForm;$('saveBalance').onclick=()=>{let m=$('balMonth').value;if(!m)return;data.balances[m]={openCash:num($('openCash').value),openBank:num($('openBank').value),closeCash:num($('closeCash').value),closeBank:num($('closeBank').value)};save();render()};
-$('dashMonth').onchange=renderDashboard;$('reportDate').onchange=renderReport;
-function renderDashboard(){let m=$('dashMonth').value||monthNow(),inc=monthIncome(m),ex=monthExpense(m),b=data.balances[m];$('mIncome').textContent=fmt(inc);$('mExpense').textContent=ex===null?'Не рассчитано':fmt(ex);$('mExpense').className=ex===null?'':'red';$('mCash').textContent=b&&b.closeCash!=null?fmt(b.closeCash):'—';$('mBank').textContent=b&&b.closeBank!=null?fmt(b.closeBank):'—';$('cashIncome').textContent=fmt(monthIncome(m,'cash'));$('bankIncome').textContent=fmt(monthIncome(m,'bank'));$('incomeMonthLabel').textContent=m;let sums=savingSums();$('savingSummary').innerHTML=['BYN','USD','EUR'].map(c=>`<div class="row" style="margin-top:10px"><span class="muted">${c}</span><strong>${fmt(sums[c],c)}</strong></div>`).join('')}
-function renderIncome(){let list=[...data.incomes].sort((a,b)=>b.date.localeCompare(a.date));$('incomeTotal').textContent=fmt(list.reduce((s,x)=>s+x.amount,0));$('incomeList').innerHTML=list.length?list.map(x=>`<div class="item"><div class="row"><div><strong>${fmt(x.amount)}</strong><div class="meta">${esc(x.date)} · ${x.type==='cash'?'Наличные':'Безналичные'}${x.note?' · '+esc(x.note):''}</div></div><button class="danger" onclick="deleteIncome('${x.id}')">Удалить</button></div></div>`).join(''):'<p class="muted small">Пока нет записей.</p>'}
-window.deleteIncome=id=>{if(confirm('Удалить эту запись о доходе?')){data.incomes=data.incomes.filter(x=>x.id!==id);save();render()}};
-function renderInitialAccounts(){
- $('initialMonth').value=data.initialMonth||monthNow();
- $('initialAccounts').innerHTML=data.initialAccounts.map((a,i)=>`<div class="row" style="margin-top:9px;align-items:end"><div style="flex:1"><label>Название счёта ${i+1}</label><input data-account-name="${i}" value="${esc(a.name)}" placeholder="Например, Беларусбанк"></div><div style="flex:1"><label>Остаток (BYN)</label><input data-account-amount="${i}" type="number" min="0" step=".01" value="${a.amount??''}" placeholder="0.00"></div><button class="danger" type="button" data-account-delete="${i}" aria-label="Удалить счёт">×</button></div>`).join('');
- $('initialTotal').textContent=fmt(initialBankTotal());
- document.querySelectorAll('[data-account-name]').forEach(el=>el.oninput=()=>{data.initialAccounts[Number(el.dataset.accountName)].name=el.value;save()});
- document.querySelectorAll('[data-account-amount]').forEach(el=>el.oninput=()=>{data.initialAccounts[Number(el.dataset.accountAmount)].amount=num(el.value);$('initialTotal').textContent=fmt(initialBankTotal());save()});
- document.querySelectorAll('[data-account-delete]').forEach(el=>el.onclick=()=>{data.initialAccounts.splice(Number(el.dataset.accountDelete),1);save();renderInitialAccounts()});
+/* ============ STATE ============ */
+const STORAGE_KEY = 'myfinances_v1';
+let state = loadState();
+
+function defaultState() {
+  return {
+    accounts: [],          // [{id, name, balance}]
+    startMonth: currentMonth(),
+    incomes: [],           // [{id, date, amount, method, source}]
+    balances: {},          // {'2026-01': {cashStart, bankStart, cashEnd, bankEnd}}
+    savings: []            // [{id, date, currency, type, amount, comment}]
+  };
 }
-$('addAccount').onclick=()=>{data.initialAccounts.push({name:'',amount:0});save();renderInitialAccounts()};
-$('initialMonth').onchange=()=>{data.initialMonth=$('initialMonth').value;save();renderBalanceForm()};
-$('saveInitial').onclick=()=>{data.initialMonth=$('initialMonth').value||monthNow();data.initialAccounts=[...document.querySelectorAll('[data-account-name]')].map((el,i)=>({name:el.value,amount:num(document.querySelector(`[data-account-amount="${i}"]`)?.value)}));save();renderInitialAccounts();renderBalanceForm();alert('Стартовые суммы сохранены. Общий остаток по счетам будет учтён в начале выбранного месяца.')};
-function renderBalanceForm(){let m=$('balMonth').value||monthNow(),b=data.balances[m],d=defaultOpening(m);$('openCash').value=b?b.openCash:d.cash;$('openBank').value=b?b.openBank:d.bank;$('closeCash').value=b&&b.closeCash!=null?b.closeCash:'';$('closeBank').value=b&&b.closeBank!=null?b.closeBank:'';let income=monthIncome(m),ex=monthExpense(m);$('balanceCalc').innerHTML=`Доходы: <b>${fmt(income)}</b><br>Расходы: <b>${ex===null?'внесите оба конечных остатка':fmt(ex)}</b>`}
-function savingSums(){let s={BYN:0,USD:0,EUR:0};data.savings.forEach(x=>s[x.currency]+=x.type==='add'?x.amount:-x.amount);return s}
-function renderSavings(){let s=savingSums();['BYN','USD','EUR'].forEach(c=>$('s'+c).textContent=fmt(s[c],c));$('sCount').textContent=data.savings.length;let list=[...data.savings].sort((a,b)=>b.date.localeCompare(a.date));$('savingList').innerHTML=list.length?list.map(x=>`<div class="item"><div class="row"><div><strong class="${x.type==='add'?'green':'red'}">${x.type==='add'?'+':'−'}${fmt(x.amount,x.currency)}</strong><div class="meta">${esc(x.date)} · ${x.type==='add'?'Пополнение':'Снятие'}${x.note?' · '+esc(x.note):''}</div></div><button class="danger" onclick="deleteSaving('${x.id}')">Удалить</button></div></div>`).join(''):'<p class="muted small">Пока нет операций.</p>'}
-window.deleteSaving=id=>{if(confirm('Удалить эту операцию?')){data.savings=data.savings.filter(x=>x.id!==id);save();render()}};
-function reportMonths(){let d=new Date($('reportDate').value||today()+'T12:00:00'),type=segmentValue('periodType'),y=d.getFullYear(),m=d.getMonth(),months=[];if(type==='month')months=[`${y}-${String(m+1).padStart(2,'0')}`];else if(type==='quarter'){let q=Math.floor(m/3)*3;for(let i=0;i<3;i++)months.push(`${y}-${String(q+i+1).padStart(2,'0')}`)}else for(let i=1;i<=12;i++)months.push(`${y}-${String(i).padStart(2,'0')}`);return months}
-function renderReport(){let ms=reportMonths(),inc=0,cash=0,bank=0,exp=0,complete=true;let rows=ms.map(m=>{let i=monthIncome(m),e=monthExpense(m);inc+=i;cash+=monthIncome(m,'cash');bank+=monthIncome(m,'bank');if(e===null)complete=false;else exp+=e;return `<div class="item"><div class="row"><div><strong>${m}</strong><div class="meta">Доходы: ${fmt(i)}</div></div><strong>${e===null?'—':fmt(e)}</strong></div></div>`});$('rIncome').textContent=fmt(inc);$('rExpense').textContent=complete?fmt(exp):'Неполные данные';$('rCash').textContent=fmt(cash);$('rBank').textContent=fmt(bank);$('reportMonths').innerHTML=rows.join('')}
-function render(){renderDashboard();renderIncome();renderInitialAccounts();renderBalanceForm();renderSavings();renderReport()}
-$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moi-finansy-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)};
-$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.incomes)||!x.balances||!Array.isArray(x.savings))throw Error();if(confirm('Заменить текущие данные данными из файла?')){data=x;save();render();alert('Данные восстановлены.')}}catch(err){alert('Не удалось прочитать файл резервной копии.')}e.target.value=''};
-$('clearData').onclick=()=>{if(confirm('Точно удалить ВСЕ данные? Это действие нельзя отменить.')){data={incomes:[],balances:{},savings:[]};save();render()}};
-function render(){renderDashboard();renderIncome();renderInitialAccounts();renderBalanceForm();renderSavings();renderReport()}
-render();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const s = JSON.parse(raw);
+    return Object.assign(defaultState(), s);
+  } catch(e) { return defaultState(); }
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ============ HELPERS ============ */
+function currentMonth() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function fmt(n, cur='BYN') {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  const v = Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return v + ' ' + cur;
+}
+function fmtShort(n, cur='BYN') {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  const v = Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return v + ' ' + cur;
+}
+function monthOf(dateStr) { return dateStr.slice(0,7); }
+function prevMonth(m) {
+  const [y, mo] = m.split('-').map(Number);
+  const d = new Date(y, mo - 2, 1);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function nextMonth(m) {
+  const [y, mo] = m.split('-').map(Number);
+  const d = new Date(y, mo, 1);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function monthLabel(m) {
+  const [y, mo] = m.split('-').map(Number);
+  const names = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  return names[mo-1] + ' ' + y;
+}
+
+/* ============ CALCULATIONS ============ */
+function incomesForMonth(m) {
+  return state.incomes.filter(i => monthOf(i.date) === m);
+}
+function sumInMonth(m, method) {
+  return incomesForMonth(m).filter(i => !method || i.method === method).reduce((s,i) => s + Number(i.amount||0), 0);
+}
+function getStartBalances(m) {
+  // Начальные остатки для месяца m
+  if (m === state.startMonth) {
+    const bankStart = state.accounts.reduce((s,a) => s + Number(a.balance||0), 0);
+    return { cashStart: 0, bankStart };
+  }
+  const prev = state.balances[prevMonth(m)];
+  if (prev) return { cashStart: Number(prev.cashEnd||0), bankStart: Number(prev.bankEnd||0) };
+  // Если предыдущий месяц не задан — ищем ближайший предыдущий с остатками
+  let cur = prevMonth(m);
+  while (cur >= state.startMonth) {
+    if (state.balances[cur]) return { cashStart: Number(state.balances[cur].cashEnd||0), bankStart: Number(state.balances[cur].bankEnd||0) };
+    cur = prevMonth(cur);
+  }
+  // Фоллбэк — стартовые суммы
+  return { cashStart: 0, bankStart: state.accounts.reduce((s,a) => s + Number(a.balance||0), 0) };
+}
+function calcMonth(m) {
+  const inc = sumInMonth(m);
+  const { cashStart, bankStart } = getStartBalances(m);
+  const b = state.balances[m];
+  if (!b || (b.cashEnd === '' && b.bankEnd === '')) return null;
+  const cashEnd = Number(b.cashEnd||0);
+  const bankEnd = Number(b.bankEnd||0);
+  const totalStart = cashStart + bankStart;
+  const totalEnd = cashEnd + bankEnd;
+  const expense = totalStart + inc - totalEnd;
+  return { inc, cashStart, bankStart, cashEnd, bankEnd, totalStart, totalEnd, expense };
+}
+function savingsBalance() {
+  const bal = { BYN: 0, USD: 0, EUR: 0 };
+  state.savings.forEach(s => {
+    const a = Number(s.amount||0);
+    if (s.type === 'deposit') bal[s.currency] += a;
+    else bal[s.currency] -= a;
+  });
+  return bal;
+}
+function savingsForMonth(m) {
+  // Чистое изменение накоплений за месяц в BYN-эквиваленте (для обзора)
+  let net = 0;
+  state.savings.filter(s => monthOf(s.date) === m).forEach(s => {
+    const a = Number(s.amount||0);
+    net += s.type === 'deposit' ? a : -a;
+  });
+  return net;
+}
+
+/* ============ NAVIGATION ============ */
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const name = btn.dataset.screen;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
+    renderAll();
+    window.scrollTo(0,0);
+  });
+});
+
+/* ============ RENDER: OVERVIEW ============ */
+function renderOverview() {
+  const m = currentMonth();
+  const inc = sumInMonth(m);
+  const cashInc = sumInMonth(m, 'cash');
+  const bankInc = sumInMonth(m, 'bank');
+  const calc = calcMonth(m);
+  const sav = savingsBalance();
+  const savMonth = savingsForMonth(m);
+
+  document.getElementById('ov-income').textContent = fmt(inc);
+  document.getElementById('ov-cash-income').textContent = fmt(cashInc);
+  document.getElementById('ov-bank-income').textContent = fmt(bankInc);
+
+  if (calc) {
+    document.getElementById('ov-expense').textContent = fmt(calc.expense);
+    document.getElementById('ov-cash-end').textContent = fmt(calc.cashEnd);
+    document.getElementById('ov-bank-end').textContent = fmt(calc.bankEnd);
+  } else {
+    document.getElementById('ov-expense').textContent = '—';
+    document.getElementById('ov-cash-end').textContent = '—';
+    document.getElementById('ov-bank-end').textContent = '—';
+  }
+  document.getElementById('ov-savings').textContent = fmt(savMonth);
+  document.getElementById('ov-sav-byn').textContent = fmt(sav.BYN, 'BYN');
+  document.getElementById('ov-sav-usd').textContent = fmt(sav.USD, 'USD');
+  document.getElementById('ov-sav-eur').textContent = fmt(sav.EUR, 'EUR');
+}
+
+/* ============ RENDER: INCOMES ============ */
+function renderIncomes() {
+  const list = document.getElementById('inc-list');
+  if (!state.incomes.length) { list.innerHTML = '<div class="empty">Пока нет записей</div>'; return; }
+  const sorted = [...state.incomes].sort((a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  list.innerHTML = sorted.map(i => `
+    <div class="list-item">
+      <div>
+        <div class="value">${fmt(i.amount)} · ${i.method === 'cash' ? 'Наличные' : 'Безналичные'}</div>
+        <div class="meta">${formatDateRu(i.date)}${i.source ? ' · ' + escapeHtml(i.source) : ''}</div>
+      </div>
+      <button class="del" data-del-inc="${i.id}">Удалить</button>
+    </div>
+  `).join('');
+  list.querySelectorAll('[data-del-inc]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.incomes = state.incomes.filter(x => x.id !== b.dataset.delInc);
+      saveState(); renderAll();
+    });
+  });
+}
+function formatDateRu(iso) {
+  const [y,m,d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+document.getElementById('inc-date').value = todayISO();
+document.getElementById('inc-add').addEventListener('click', () => {
+  const date = document.getElementById('inc-date').value;
+  const amount = parseFloat(document.getElementById('inc-amount').value);
+  const method = document.getElementById('inc-method').value;
+  const source = document.getElementById('inc-source').value.trim();
+  if (!date || !amount || amount <= 0) { alert('Укажите дату и сумму'); return; }
+  state.incomes.push({ id: uid(), date, amount, method, source });
+  saveState();
+  document.getElementById('inc-amount').value = '';
+  document.getElementById('inc-source').value = '';
+  renderAll();
+});
+
+/* ============ RENDER: BALANCES ============ */
+function renderAccounts() {
+  const list = document.getElementById('accounts-list');
+  if (!state.accounts.length) {
+    list.innerHTML = '<div class="empty" style="padding:10px 0;">Нет счетов</div>';
+  } else {
+    list.innerHTML = state.accounts.map(a => `
+      <div class="account-row">
+        <input type="text" placeholder="Название" value="${escapeHtml(a.name)}" data-acc-name="${a.id}">
+        <input type="number" inputmode="decimal" step="0.01" placeholder="0.00" value="${a.balance}" data-acc-bal="${a.id}">
+        <button data-acc-del="${a.id}">✕</button>
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-acc-del]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.accounts = state.accounts.filter(x => x.id !== b.dataset.accDel);
+        saveState(); renderAccounts();
+      });
+    });
+  }
+  const total = state.accounts.reduce((s,a) => s + Number(a.balance||0), 0);
+  document.getElementById('acc-total').textContent = fmt(total);
+  document.getElementById('start-month').value = state.startMonth;
+}
+
+document.getElementById('acc-add').addEventListener('click', () => {
+  state.accounts.push({ id: uid(), name: '', balance: 0 });
+  saveState(); renderAccounts();
+});
+document.getElementById('acc-save').addEventListener('click', () => {
+  // Считываем значения из полей
+  document.querySelectorAll('[data-acc-name]').forEach(inp => {
+    const a = state.accounts.find(x => x.id === inp.dataset.accName);
+    if (a) a.name = inp.value.trim() || 'Счёт';
+  });
+  document.querySelectorAll('[data-acc-bal]').forEach(inp => {
+    const a = state.accounts.find(x => x.id === inp.dataset.accBal);
+    if (a) a.balance = parseFloat(inp.value) || 0;
+  });
+  state.startMonth = document.getElementById('start-month').value || currentMonth();
+  saveState(); renderAll();
+  alert('Стартовые суммы сохранены');
+});
+
+let balMonth = currentMonth();
+function renderBalances() {
+  document.getElementById('bal-month').value = balMonth;
+  const { cashStart, bankStart } = getStartBalances(balMonth);
+  document.getElementById('bal-cash-start').value = cashStart ? cashStart : '';
+  document.getElementById('bal-bank-start').value = bankStart ? bankStart : '';
+
+  const b = state.balances[balMonth] || { cashEnd: '', bankEnd: '' };
+  document.getElementById('bal-cash-end').value = b.cashEnd === undefined || b.cashEnd === '' ? '' : b.cashEnd;
+  document.getElementById('bal-bank-end').value = b.bankEnd === undefined || b.bankEnd === '' ? '' : b.bankEnd;
+
+  const calc = calcMonth(balMonth);
+  const box = document.getElementById('bal-calc');
+  if (!calc) {
+    box.innerHTML = '<div class="empty">Заполните остатки, чтобы увидеть расчёт.</div>';
+    return;
+  }
+  box.innerHTML = `
+    <div class="row"><span class="label">Начальный остаток (наличные + счета)</span><span class="value">${fmt(calc.totalStart)}</span></div>
+    <div class="row"><span class="label">+ Доходы за месяц</span><span class="value income">${fmt(calc.inc)}</span></div>
+    <div class="row"><span class="label">− Конечный остаток</span><span class="value">${fmt(calc.totalEnd)}</span></div>
+    <div class="row"><span class="label"><b>= Расходы за месяц</b></span><span class="value expense"><b>${fmt(calc.expense)}</b></span></div>
+  `;
+}
+document.getElementById('bal-prev').addEventListener('click', () => { balMonth = prevMonth(balMonth); renderBalances(); });
+document.getElementById('bal-next').addEventListener('click', () => { balMonth = nextMonth(balMonth); renderBalances(); });
+document.getElementById('bal-month').addEventListener('change', e => { balMonth = e.target.value || currentMonth(); renderBalances(); });
+document.getElementById('bal-save').addEventListener('click', () => {
+  const cashEnd = document.getElementById('bal-cash-end').value;
+  const bankEnd = document.getElementById('bal-bank-end').value;
+  if (cashEnd === '' && bankEnd === '') { alert('Введите хотя бы один остаток на конец месяца'); return; }
+  const { cashStart, bankStart } = getStartBalances(balMonth);
+  state.balances[balMonth] = {
+    cashStart, bankStart,
+    cashEnd: cashEnd === '' ? 0 : parseFloat(cashEnd),
+    bankEnd: bankEnd === '' ? 0 : parseFloat(bankEnd)
+  };
+  saveState(); renderAll();
+});
+
+/* ============ RENDER: REPORTS ============ */
+let repPeriod = 'month';
+let repDate = currentMonth();
+function renderReports() {
+  document.getElementById('rep-date').value = repDate;
+  document.querySelectorAll('#rep-seg button').forEach(b => b.classList.toggle('active', b.dataset.p === repPeriod));
+
+  let months = [];
+  if (repPeriod === 'month') months = [repDate];
+  else if (repPeriod === 'quarter') {
+    const [y,m] = repDate.split('-').map(Number);
+    const qStart = Math.floor((m-1)/3)*3 + 1;
+    for (let i=0;i<3;i++) {
+      const d = new Date(y, qStart-1+i, 1);
+      months.push(d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'));
+    }
+  } else {
+    const y = repDate.split('-')[0];
+    for (let i=1;i<=12;i++) months.push(y + '-' + String(i).padStart(2,'0'));
+  }
+
+  let inc = 0, cashInc = 0, bankInc = 0, exp = 0, hasExpense = false;
+  const rows = [];
+  months.forEach(m => {
+    const mi = sumInMonth(m);
+    const mc = sumInMonth(m, 'cash');
+    const mb = sumInMonth(m, 'bank');
+    inc += mi; cashInc += mc; bankInc += mb;
+    const calc = calcMonth(m);
+    if (calc) { exp += calc.expense; hasExpense = true; }
+    if (mi > 0 || calc) rows.push({ m, inc: mi, exp: calc ? calc.expense : null });
+  });
+
+  document.getElementById('rep-income').textContent = fmt(inc);
+  document.getElementById('rep-expense').textContent = hasExpense ? fmt(exp) : '—';
+  document.getElementById('rep-cash').textContent = fmt(cashInc);
+  document.getElementById('rep-bank').textContent = fmt(bankInc);
+
+  const box = document.getElementById('rep-months');
+  if (!rows.length) { box.innerHTML = '<div class="empty">Нет данных</div>'; return; }
+  box.innerHTML = rows.map(r => `
+    <div class="list-item">
+      <div>
+        <div class="value">${monthLabel(r.m)}</div>
+        <div class="meta">Доход: ${fmt(r.inc)}</div>
+      </div>
+      <div class="value expense">${r.exp !== null ? fmt(r.exp) : '—'}</div>
+    </div>
+  `).join('');
+}
+document.querySelectorAll('#rep-seg button').forEach(b => {
+  b.addEventListener('click', () => { repPeriod = b.dataset.p; renderReports(); });
+});
+document.getElementById('rep-date').addEventListener('change', e => { repDate = e.target.value || currentMonth(); renderReports(); });
+
+/* ============ RENDER: SAVINGS ============ */
+function renderSavings() {
+  const bal = savingsBalance();
+  document.getElementById('sv-byn').textContent = fmt(bal.BYN, 'BYN');
+  document.getElementById('sv-usd').textContent = fmt(bal.USD, 'USD');
+  document.getElementById('sv-eur').textContent = fmt(bal.EUR, 'EUR');
+  document.getElementById('sv-count').textContent = state.savings.length;
+
+  const list = document.getElementById('sv-list');
+  if (!state.savings.length) { list.innerHTML = '<div class="empty">Пока нет операций</div>'; return; }
+  const sorted = [...state.savings].sort((a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  list.innerHTML = sorted.map(s => {
+    const sign = s.type === 'deposit' ? '+' : '−';
+    const cls = s.type === 'deposit' ? 'income' : 'expense';
+    return `
+      <div class="list-item">
+        <div>
+          <div class="value ${cls}">${sign} ${fmt(s.amount, s.currency)}</div>
+          <div class="meta">${formatDateRu(s.date)} · ${s.type === 'deposit' ? 'Пополнение' : 'Снятие'}${s.comment ? ' · ' + escapeHtml(s.comment) : ''}</div>
+        </div>
+        <button class="del" data-del-sv="${s.id}">Удалить</button>
+      </div>
+    `;
+  }).join('');
+  list.querySelectorAll('[data-del-sv]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.savings = state.savings.filter(x => x.id !== b.dataset.delSv);
+      saveState(); renderAll();
+    });
+  });
+}
+document.getElementById('sv-date').value = todayISO();
+document.getElementById('sv-add').addEventListener('click', () => {
+  const date = document.getElementById('sv-date').value;
+  const currency = document.getElementById('sv-currency').value;
+  const type = document.getElementById('sv-type').value;
+  const amount = parseFloat(document.getElementById('sv-amount').value);
+  const comment = document.getElementById('sv-comment').value.trim();
+  if (!date || !amount || amount <= 0) { alert('Укажите дату и сумму'); return; }
+  state.savings.push({ id: uid(), date, currency, type, amount, comment });
+  saveState();
+  document.getElementById('sv-amount').value = '';
+  document.getElementById('sv-comment').value = '';
+  renderAll();
+});
+
+/* ============ RENDER: MORE ============ */
+document.getElementById('export-btn').addEventListener('click', () => {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'myfinances-' + todayISO() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('import-file').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!confirm('Восстановить данные из файла? Текущие данные будут заменены.')) return;
+      state = Object.assign(defaultState(), data);
+      saveState(); renderAll();
+      alert('Данные восстановлены');
+    } catch(err) { alert('Ошибка чтения файла: ' + err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+document.getElementById('clear-btn').addEventListener('click', () => {
+  if (!confirm('Удалить ВСЕ данные? Это действие необратимо.')) return;
+  if (!confirm('Вы уверены? Все доходы, остатки и накопления будут удалены.')) return;
+  state = defaultState();
+  saveState(); renderAll();
+  alert('Все данные удалены');
+});
+
+/* ============ RENDER ALL ============ */
+function renderAll() {
+  renderOverview();
+  renderIncomes();
+  renderAccounts();
+  renderBalances();
+  renderReports();
+  renderSavings();
+}
+renderAll();
 </script>
-</body></html>
+</body>
+</html>
